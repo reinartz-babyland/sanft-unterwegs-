@@ -1,17 +1,26 @@
 {
   "expo": {
-    "name": "babyruhe",
-    "slug": "babyruhe",
+    "name": "Sanft unterwegs",
+    "slug": "sanft-unterwegs",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#FBF8F4",
+    "splash": {
+      "backgroundColor": "#FBF8F4"
+    },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "de.reinartzbabyland.sanftunterwegs",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "de.reinartzbabyland.sanftunterwegs",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#FBF8F4",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -19,7 +28,19 @@
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/favicon.png",
+      "name": "Sanft unterwegs",
+      "shortName": "Sanft unterwegs",
+      "themeColor": "#3C7A8C",
+      "backgroundColor": "#FBF8F4"
+    },
+    "plugins": [
+      [
+        "expo-sensors",
+        {
+          "motionPermission": "Die App nutzt den Bewegungssensor, um die Erschütterungen im Kinderwagen oder Autositz zu messen."
+        }
+      ]
+    ]
   }
 }
