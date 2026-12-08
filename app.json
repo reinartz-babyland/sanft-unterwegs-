@@ -6,9 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "backgroundColor": "#FBF8F4",
+    "backgroundColor": "#FFFFFF",
     "splash": {
-      "backgroundColor": "#FBF8F4"
+      "backgroundColor": "#FFFFFF"
     },
     "ios": {
       "supportsTablet": false,
@@ -20,7 +20,7 @@
     "android": {
       "package": "de.reinartzbabyland.sanftunterwegs",
       "adaptiveIcon": {
-        "backgroundColor": "#FBF8F4",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -32,7 +32,7 @@
       "name": "Sanft unterwegs",
       "shortName": "Sanft unterwegs",
       "themeColor": "#3C7A8C",
-      "backgroundColor": "#FBF8F4"
+      "backgroundColor": "#FFFFFF"
     },
     "plugins": [
       [

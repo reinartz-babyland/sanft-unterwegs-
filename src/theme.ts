@@ -1,18 +1,18 @@
-// Zentrales Farbschema. Sobald das Logo vorliegt, werden nur hier die Farben angepasst.
+// Zentrales Farbschema im Stil von Reinartz Babyland.
 export const colors = {
-  background: '#FBF8F4',
+  background: '#FFFFFF', // Weiß – wie der Hintergrund des Logos
   surface: '#FFFFFF',
-  surfaceAlt: '#F3EEE7',
-  border: '#E6DED3',
+  surfaceAlt: '#F2F5F7',
+  border: '#E3E8EC',
   text: '#2B2A33',
-  textMuted: '#6E6A75',
+  textMuted: '#6B7078',
   // Farben aus dem Logo von Reinartz Babyland
   primary: '#2483B3', // Logo-Blau (#2E95C7), leicht abgedunkelt für gut lesbare weiße Schrift
   primaryText: '#FFFFFF',
   accent: '#D04D29', // Logo-Rot
   danger: '#D04D29',
-  chartBg: '#FFFDF9',
-  chartGrid: '#EDE6DC',
+  chartBg: '#FAFBFC',
+  chartGrid: '#E6EBEF',
 };
 
 // Farben der 6 Erschütterungsstufen – angelehnt an den bunten Ball im Logo:
