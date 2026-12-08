@@ -15,7 +15,8 @@ im Kinderwagen oder Autositz durchgeschüttelt wird, und das in verständliche V
 ## Wo man was anpasst
 | Was | Datei |
 |---|---|
-| Farben (nach dem Logo) | `src/theme.ts` |
+| Farben (aus dem Reinartz-Babyland-Logo) | `src/theme.ts` |
+| Logo, App-Icon | `assets/reinartz-logo.png`, `assets/icon.png` |
 | Stufen: Texte, Emojis, Grenzwerte | `src/levels.ts` |
 | Messung und Signalverarbeitung | `src/recorder.ts`, `src/motion.ts` (iOS), `src/motion.web.ts` (Browser) |
 

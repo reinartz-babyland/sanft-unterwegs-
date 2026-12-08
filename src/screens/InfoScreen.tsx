@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LevelIcon } from '../components/LevelIcon';
 import { Card, SectionTitle } from '../components/ui';
 import { LEVELS, levelRange } from '../levels';
@@ -69,7 +69,15 @@ export function InfoScreen() {
         </Text>
       </Card>
 
-      <Text style={styles.footer}>Präsentiert von Reinartz Babyland</Text>
+      <View style={styles.footerBox}>
+        <Text style={styles.footer}>Präsentiert von</Text>
+        <Image
+          source={require('../../assets/reinartz-logo.png')}
+          style={styles.footerLogo}
+          resizeMode="contain"
+          accessibilityLabel="Reinartz Babyland"
+        />
+      </View>
     </ScrollView>
   );
 }
@@ -85,5 +93,7 @@ const styles = StyleSheet.create({
   p: { fontSize: 15, lineHeight: 22, color: colors.text, flex: 1 },
   b: { fontWeight: '700' },
   markerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.s },
-  footer: { textAlign: 'center', fontSize: 13, color: colors.textMuted, marginTop: spacing.s },
+  footerBox: { alignItems: 'center', gap: spacing.s, marginTop: spacing.m },
+  footer: { textAlign: 'center', fontSize: 13, color: colors.textMuted },
+  footerLogo: { width: 200, height: 80 },
 });

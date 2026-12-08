@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BUCKETS_PER_SEC, formatDuration, formatNumber, summarize } from '../analysis';
 import { ChartPanel } from '../components/ChartPanel';
 import { LevelIcon } from '../components/LevelIcon';
@@ -143,6 +143,12 @@ export function MeasureScreen({ rec, onSaved }: Props) {
   // ── Start ───────────────────────────────────────────────
   return (
     <ScrollView contentContainerStyle={styles.scroll}>
+      <Image
+        source={require('../../assets/reinartz-logo.png')}
+        style={styles.logo}
+        resizeMode="contain"
+        accessibilityLabel="Reinartz Babyland"
+      />
       <Text style={styles.h1}>Wie sanft fährt dein Kind?</Text>
       <Text style={styles.lead}>
         Leg dein Handy in den Kinderwagen oder in den Autositz. Die App misst die Erschütterungen und übersetzt sie in
@@ -204,6 +210,7 @@ const styles = StyleSheet.create({
   scroll: { padding: spacing.m, gap: spacing.m, paddingBottom: spacing.xl },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.l, gap: spacing.m },
   h1: { fontSize: 28, fontWeight: '800', color: colors.text },
+  logo: { width: 130, height: 52, alignSelf: 'flex-start' },
   lead: { fontSize: 16, lineHeight: 23, color: colors.textMuted },
   muted: { fontSize: 14, color: colors.textMuted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.s, marginBottom: spacing.s },
