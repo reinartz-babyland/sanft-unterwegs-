@@ -31,7 +31,7 @@
       "favicon": "./assets/favicon.png",
       "name": "Sanft unterwegs",
       "shortName": "Sanft unterwegs",
-      "themeColor": "#3C7A8C",
+      "themeColor": "#2483B3",
       "backgroundColor": "#FFFFFF"
     },
     "plugins": [

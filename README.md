@@ -27,8 +27,17 @@ npx expo start          # QR-Code mit der Kamera scannen → öffnet in Expo Go
 npx expo start --web    # Browser-Version
 ```
 
-## Veröffentlichen
-- iOS (TestFlight / App Store): `npx eas-cli@latest build -p ios`, danach `npx eas-cli@latest submit -p ios`.
-  Dafür ist ein Apple-Developer-Account nötig.
-- Web-Version: `npx expo export --platform web` erzeugt den Ordner `dist/`. Er muss über **https** gehostet werden,
-  sonst liefert Safari keine Bewegungsdaten.
+## Veröffentlichen (Web-App per QR-Code)
+Die App läuft im Browser: Der QR-Code im Laden öffnet die Seite, und Kunden können sie über
+„Teilen → Zum Home-Bildschirm“ wie eine App installieren.
+
+**Automatisch über GitHub Pages:** Der Workflow `.github/workflows/deploy-web.yml` baut die Web-App bei jedem Push
+auf `main` und veröffentlicht sie. Einmalig musst du im Repository unter **Settings → Pages → Source** die Option
+**„GitHub Actions“** auswählen. Danach ist die App erreichbar unter `https://<benutzername>.github.io/<repository-name>/`.
+
+**Auf eigenem Webspace** (z. B. app.reinartz-babyland.de): Mit `npm run build:web` entsteht der Ordner `dist/`.
+Seinen Inhalt lädst du auf den Webspace hoch. Wichtig: Die Seite muss über **https** laufen, sonst liefert Safari
+keine Bewegungsdaten. Liegt die App in einem Unterordner, baust du mit `EXPO_BASE_URL=/unterordner npm run build:web`.
+
+**Gut zu wissen:** Messungen werden im Browser gespeichert. Safari löscht solche Daten nach 7 Tagen ohne Besuch, es sei
+denn, die App wurde zum Home-Bildschirm hinzugefügt. Darauf weist die App iPhone-Nutzer hin.

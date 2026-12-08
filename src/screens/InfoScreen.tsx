@@ -65,7 +65,7 @@ export function InfoScreen() {
         <SectionTitle>Wichtig</SectionTitle>
         <Text style={styles.p}>
           Diese App ist eine Orientierungshilfe und kein medizinisches Messgerät. Die Vergleiche sind anschauliche
-          Einordnungen, keine Grenzwerte. Alle Messungen bleiben ausschließlich auf deinem Gerät, ohne Konto und ohne Cloud.
+          Einordnungen, keine Grenzwerte. Alle Messungen bleiben ausschließlich auf deinem Gerät, ohne Konto und ohne Cloud. Tipp für das iPhone: Füge die App über „Teilen → Zum Home-Bildschirm“ hinzu, damit Safari deine Messungen nicht nach längerer Pause löscht.
         </Text>
       </Card>
 

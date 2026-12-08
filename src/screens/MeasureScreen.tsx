@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Image, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { BUCKETS_PER_SEC, formatDuration, formatNumber, summarize } from '../analysis';
 import { ChartPanel } from '../components/ChartPanel';
+import { InstallHint } from '../components/InstallHint';
 import { LevelIcon } from '../components/LevelIcon';
 import { ResultView } from '../components/ResultView';
 import { Button, Card, Chip, SectionTitle } from '../components/ui';
@@ -149,6 +150,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
         resizeMode="contain"
         accessibilityLabel="Reinartz Babyland"
       />
+      <InstallHint />
       <Text style={styles.h1}>Wie sanft fährt dein Kind?</Text>
       <Text style={styles.lead}>
         Leg dein Handy in den Kinderwagen oder in den Autositz. Die App misst die Erschütterungen und übersetzt sie in
