@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import Svg, { Line, Path, Rect } from 'react-native-svg';
 import { BUCKETS_PER_SEC, WINDOW_BUCKETS, formatDuration, type Bucket } from '../analysis';
-import { LEVELS, levelFor, type Scale } from '../levels';
+import { LEVELS, levelFor } from '../levels';
 import { colors } from '../theme';
 import { LevelIcon } from './LevelIcon';
 
@@ -19,11 +19,10 @@ type Props = {
   version?: number;
   live?: boolean;
   height?: number;
-  scale?: Scale;
 };
 
 /** Seismograph der Erschütterungen – zeigt immer ein 2-Minuten-Fenster. */
-export function SeismoChart({ buckets, end, version, live = false, height = 210, scale = 'kinderwagen' }: Props) {
+export function SeismoChart({ buckets, end, version, live = false, height = 210 }: Props) {
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
@@ -53,7 +52,7 @@ export function SeismoChart({ buckets, end, version, live = false, height = 210,
         y1 -= 0.5;
         y2 += 0.5;
       }
-      paths[levelFor(b.rms, scale).index] += `M${x} ${y1.toFixed(1)}V${y2.toFixed(1)}`;
+      paths[levelFor(b.rms).index] += `M${x} ${y1.toFixed(1)}V${y2.toFixed(1)}`;
       if (maxI < 0 || b.rms > buckets[maxI].rms) maxI = i;
       if (minI < 0 || b.rms < buckets[minI].rms) minI = i;
     }
@@ -70,12 +69,12 @@ export function SeismoChart({ buckets, end, version, live = false, height = 210,
       paths,
       ticks,
       step,
-      max: showMarkers ? { x: markerX(maxI), level: levelFor(buckets[maxI].rms, scale).index } : null,
-      min: showMarkers ? { x: markerX(minI), level: levelFor(buckets[minI].rms, scale).index } : null,
+      max: showMarkers ? { x: markerX(maxI), level: levelFor(buckets[maxI].rms).index } : null,
+      min: showMarkers ? { x: markerX(minI), level: levelFor(buckets[minI].rms).index } : null,
       cursorX: live ? (stop - start) * step : null,
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, buckets, end, version, live, mid, amp, scale]);
+  }, [width, buckets, end, version, live, mid, amp]);
 
   return (
     <View style={[styles.wrap, { height }]} onLayout={onLayout}>

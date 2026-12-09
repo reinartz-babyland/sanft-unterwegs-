@@ -6,9 +6,9 @@ import { InstallHint } from '../components/InstallHint';
 import { LevelIcon } from '../components/LevelIcon';
 import { ResultView } from '../components/ResultView';
 import { Button, Card, Chip, SectionTitle } from '../components/ui';
-import { LEVELS, levelFor, scaleFor } from '../levels';
+import { LEVELS, levelFor } from '../levels';
 import type { useRecorder } from '../recorder';
-import { PLACEMENTS, defaultName, saveMeasurement, type Placement } from '../storage';
+import { defaultName, saveMeasurement } from '../storage';
 import { colors, spacing } from '../theme';
 
 const DURATIONS: { label: string; sec: number | null }[] = [
@@ -22,7 +22,6 @@ type Props = { rec: ReturnType<typeof useRecorder>; onSaved: () => void };
 
 export function MeasureScreen({ rec, onSaved }: Props) {
   const [duration, setDuration] = useState<number | null>(120);
-  const [placement, setPlacement] = useState<Placement>('kinderwagen');
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -36,12 +35,12 @@ export function MeasureScreen({ rec, onSaved }: Props) {
 
   const save = async () => {
     setSaving(true);
-    const s = summarize(rec.buckets, scaleFor(placement));
+    const s = summarize(rec.buckets);
     const createdAt = rec.startedAt || Date.now();
     await saveMeasurement({
       id: `${createdAt}-${Math.random().toString(36).slice(2, 7)}`,
-      name: name.trim() || defaultName(new Date(createdAt), placement),
-      placement,
+      name: name.trim() || defaultName(new Date(createdAt)),
+      placement: 'kinderwagen',
       createdAt,
       durationSec: s.durationSec,
       avgRms: s.avgRms,
@@ -74,7 +73,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
   // ── Live-Messung ────────────────────────────────────────
   if (rec.state === 'recording') {
     const last = rec.buckets[rec.buckets.length - 1];
-    const level = levelFor(last?.rms ?? 0, scaleFor(placement));
+    const level = levelFor(last?.rms ?? 0);
     const elapsed = rec.buckets.length / BUCKETS_PER_SEC;
     return (
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -102,7 +101,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
 
         <Card>
           <SectionTitle>Seismograph</SectionTitle>
-          <ChartPanel buckets={rec.buckets} version={rec.tick} live scale={scaleFor(placement)} />
+          <ChartPanel buckets={rec.buckets} version={rec.tick} live />
         </Card>
 
         <Button title="Messung beenden" variant="danger" big onPress={rec.stop} />
@@ -116,24 +115,18 @@ export function MeasureScreen({ rec, onSaved }: Props) {
     return (
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <Text style={styles.h1}>Deine Auswertung</Text>
-        <ResultView buckets={rec.buckets} scale={scaleFor(placement)} />
+        <ResultView buckets={rec.buckets} />
         <Card style={{ gap: spacing.m }}>
           <SectionTitle>Messung speichern</SectionTitle>
           <TextInput
             value={name}
             onChangeText={setName}
-            placeholder={defaultName(new Date(rec.startedAt || Date.now()), placement)}
+            placeholder={defaultName(new Date(rec.startedAt || Date.now()))}
             placeholderTextColor={colors.textMuted}
             style={styles.input}
             maxLength={60}
             returnKeyType="done"
           />
-          <Text style={styles.muted}>Wo lag das Handy?</Text>
-          <View style={styles.chips}>
-            {PLACEMENTS.map((p) => (
-              <Chip key={p.id} label={`${p.emoji} ${p.label}`} selected={placement === p.id} onPress={() => setPlacement(p.id)} />
-            ))}
-          </View>
           <Button title={saving ? 'Speichere …' : 'Speichern'} onPress={save} disabled={saving} big />
           <Button title="Verwerfen" variant="ghost" onPress={rec.reset} />
         </Card>
@@ -153,8 +146,8 @@ export function MeasureScreen({ rec, onSaved }: Props) {
       <InstallHint />
       <Text style={styles.h1}>Wie sanft fährt dein Kind?</Text>
       <Text style={styles.lead}>
-        Leg dein Handy in den Kinderwagen oder in den Autositz. Die App misst die Erschütterungen und übersetzt sie in
-        Vergleiche, die du kennst – von „wie in deinen Armen“ bis „Waschbrettpiste“.
+        Leg dein Handy in den Kinderwagen. Die App misst die Erschütterungen und übersetzt sie in Vergleiche, die du
+        kennst – von „glatt wie auf Asphalt“ bis „Waldboden mit Wurzeln“.
       </Text>
 
       <Card style={{ gap: spacing.s }}>
@@ -162,12 +155,6 @@ export function MeasureScreen({ rec, onSaved }: Props) {
         <View style={styles.chips}>
           {DURATIONS.map((d) => (
             <Chip key={d.label} label={d.label} selected={duration === d.sec} onPress={() => setDuration(d.sec)} />
-          ))}
-        </View>
-        <SectionTitle>Wo liegt das Handy?</SectionTitle>
-        <View style={styles.chips}>
-          {PLACEMENTS.map((p) => (
-            <Chip key={p.id} label={`${p.emoji} ${p.label}`} selected={placement === p.id} onPress={() => setPlacement(p.id)} />
           ))}
         </View>
       </Card>
@@ -178,8 +165,8 @@ export function MeasureScreen({ rec, onSaved }: Props) {
       <Card style={{ gap: spacing.s }}>
         <SectionTitle>So geht’s</SectionTitle>
         <Step n={1} text="Tippe auf „Messung starten“." />
-        <Step n={2} text={`Du hast ${COUNTDOWN_SEC} Sekunden, um das Handy flach neben dein Kind zu legen – am besten auf die Matratze oder Sitzfläche, Display nach oben.`} />
-        <Step n={3} text="Losfahren oder -schieben. Der Seismograph zeichnet die Erschütterungen live auf." />
+        <Step n={2} text={`Du hast ${COUNTDOWN_SEC} Sekunden, um das Handy flach neben dein Kind zu legen – am besten auf die Matratze, Display nach oben.`} />
+        <Step n={3} text="Losschieben. Der Seismograph zeichnet die Erschütterungen live auf." />
         <Step n={4} text="Am Ende siehst du die Auswertung und kannst die Messung unter einem eigenen Namen speichern." />
       </Card>
     </ScrollView>

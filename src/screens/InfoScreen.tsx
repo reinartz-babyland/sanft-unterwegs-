@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LevelIcon } from '../components/LevelIcon';
 import { Card, SectionTitle } from '../components/ui';
-import { LEVELS, SCALES, levelRange, type Scale } from '../levels';
+import { LEVELS, levelRange } from '../levels';
 import { colors, spacing } from '../theme';
 
 export function InfoScreen() {
@@ -10,7 +10,7 @@ export function InfoScreen() {
     <ScrollView contentContainerStyle={styles.scroll}>
       <Text style={styles.h1}>Die Stufen</Text>
       <Text style={styles.lead}>
-        Jede Messung wird in eine von sechs Stufen eingeordnet. Die Symbole zeigen die Stärke auf einen Blick: Eine sanfte
+        Jede Messung wird in eine von fünf Stufen eingeordnet. Die Symbole zeigen die Stärke auf einen Blick: Eine sanfte
         Welle steht für ruhiges Liegen, eine zackige Linie für starke Erschütterung.
       </Text>
 
@@ -23,11 +23,7 @@ export function InfoScreen() {
                 {l.emoji} {l.title}
               </Text>
               <Text style={styles.levelText}>{l.live}</Text>
-              {(Object.keys(SCALES) as Scale[]).map((sc) => (
-                <Text key={sc} style={styles.levelRange}>
-                  {SCALES[sc].label}: {levelRange(l, sc)}
-                </Text>
-              ))}
+              <Text style={styles.levelRange}>{levelRange(l)}</Text>
             </View>
           </View>
         ))}
@@ -59,9 +55,9 @@ export function InfoScreen() {
 
       <Card style={{ gap: spacing.s }}>
         <SectionTitle>Tipps für genaue Messungen</SectionTitle>
-        <Text style={styles.p}>• Lege das Handy flach dorthin, wo dein Kind liegt, z. B. auf die Matratze oder die Sitzfläche.</Text>
+        <Text style={styles.p}>• Lege das Handy flach dorthin, wo dein Kind liegt, z. B. auf die Matratze im Kinderwagen.</Text>
         <Text style={styles.p}>• Das Handy sollte nicht frei herumrutschen können.</Text>
-        <Text style={styles.p}>• Vergleiche Kinderwagen oder Sitze am besten auf derselben Strecke.</Text>
+        <Text style={styles.p}>• Vergleiche verschiedene Kinderwagen am besten auf derselben Strecke.</Text>
         <Text style={styles.p}>• Der Bildschirm bleibt während der Messung an. Bitte das Handy nicht sperren.</Text>
       </Card>
 

@@ -1,8 +1,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { summarize, type Bucket } from './analysis';
-import { SCALES_VERSION, scaleFor, type Placement } from './levels';
+import { LEVELS_VERSION } from './levels';
 
-export type { Placement };
+/** Die App ist für den Kinderwagen gedacht; ältere Messungen können noch andere Orte tragen. */
+export type Placement = 'kinderwagen' | 'autositz' | 'babyschale' | 'trage' | 'sonstiges';
 
 /** Alle Daten bleiben lokal auf dem Gerät – kein Konto, keine Cloud. */
 
@@ -39,8 +40,8 @@ export async function listMeasurements(): Promise<MeasurementMeta[]> {
   const raw = await AsyncStorage.getItem(INDEX_KEY);
   let list: MeasurementMeta[] = raw ? JSON.parse(raw) : [];
   // Wurden die Grenzwerte seitdem angepasst? Dann alte Messungen neu einstufen.
-  if (list.some((m) => m.scalesVersion !== SCALES_VERSION)) {
-    list = await Promise.all(list.map((m) => (m.scalesVersion === SCALES_VERSION ? m : reclassify(m))));
+  if (list.some((m) => m.scalesVersion !== LEVELS_VERSION)) {
+    list = await Promise.all(list.map((m) => (m.scalesVersion === LEVELS_VERSION ? m : reclassify(m))));
     await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(list));
   }
   return list.sort((a, b) => b.createdAt - a.createdAt);
@@ -48,8 +49,8 @@ export async function listMeasurements(): Promise<MeasurementMeta[]> {
 
 async function reclassify(meta: MeasurementMeta): Promise<MeasurementMeta> {
   const { buckets } = await loadMeasurement(meta);
-  if (buckets.length === 0) return { ...meta, scalesVersion: SCALES_VERSION };
-  const s = summarize(buckets, scaleFor(meta.placement));
+  if (buckets.length === 0) return { ...meta, scalesVersion: LEVELS_VERSION };
+  const s = summarize(buckets);
   return {
     ...meta,
     avgRms: s.avgRms,
@@ -57,13 +58,13 @@ async function reclassify(meta: MeasurementMeta): Promise<MeasurementMeta> {
     strongest: s.strongest.index,
     jolts: s.jolts,
     shares: s.shares,
-    scalesVersion: SCALES_VERSION,
+    scalesVersion: LEVELS_VERSION,
   };
 }
 
 export async function saveMeasurement(m: Measurement): Promise<void> {
   const { buckets, ...rest } = m;
-  const meta: MeasurementMeta = { ...rest, scalesVersion: SCALES_VERSION };
+  const meta: MeasurementMeta = { ...rest, scalesVersion: LEVELS_VERSION };
   // Kompakt speichern: [lo, hi, rms, peak]
   const packed = buckets.map((b) => [b.lo, b.hi, b.rms, b.peak]);
   await AsyncStorage.setItem(dataKey(m.id), JSON.stringify(packed));
@@ -88,8 +89,8 @@ export async function deleteMeasurement(id: string): Promise<void> {
   await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(list.filter((x) => x.id !== id)));
 }
 
-export function defaultName(date: Date, placement: Placement): string {
-  const label = PLACEMENTS.find((p) => p.id === placement)?.label ?? 'Messung';
+export function defaultName(date: Date): string {
+  const label = 'Spaziergang';
   const d = date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' });
   const t = date.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
   return `${label} · ${d}, ${t} Uhr`;

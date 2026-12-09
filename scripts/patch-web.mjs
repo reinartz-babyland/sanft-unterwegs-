@@ -12,7 +12,7 @@ html = html.replace('<html lang="en">', '<html lang="de">');
 html = html.replace(/<meta name="theme-color"[^>]*>/, '');
 const head = `
     <meta name="theme-color" content="#FFFFFF" />
-    <meta name="description" content="Wie sanft fährt dein Kind? Miss die Erschütterungen im Kinderwagen oder Autositz – präsentiert von Reinartz Babyland." />
+    <meta name="description" content="Wie sanft fährt dein Kind? Miss die Erschütterungen im Kinderwagen – präsentiert von Reinartz Babyland." />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Sanft unterwegs" />
@@ -27,7 +27,7 @@ fs.writeFileSync(file, html);
 const manifest = {
   name: 'Sanft unterwegs',
   short_name: 'Sanft unterwegs',
-  description: 'Erschütterungen im Kinderwagen und Autositz messen – präsentiert von Reinartz Babyland.',
+  description: 'Erschütterungen im Kinderwagen messen – präsentiert von Reinartz Babyland.',
   lang: 'de',
   start_url: `${base}/`,
   scope: `${base}/`,

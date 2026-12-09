@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { formatDuration, formatNumber, summarize, type Bucket } from '../analysis';
-import { LEVELS, type Scale } from '../levels';
+import { LEVELS } from '../levels';
 import { colors, radius, spacing } from '../theme';
 import { ChartPanel } from './ChartPanel';
 import { Distribution } from './Distribution';
@@ -25,8 +25,8 @@ export function joltText(n: number): string {
 }
 
 /** Auswertung einer Messung: Urteil, Kennzahlen, Verteilung und Seismograph. */
-export function ResultView({ buckets, scale }: { buckets: Bucket[]; scale?: Scale }) {
-  const s = useMemo(() => summarize(buckets, scale), [buckets, scale]);
+export function ResultView({ buckets }: { buckets: Bucket[] }) {
+  const s = useMemo(() => summarize(buckets), [buckets]);
   return (
     <View style={{ gap: spacing.m }}>
       <Card style={[styles.verdict, { borderColor: s.dominant.color }]}>
@@ -58,11 +58,11 @@ export function ResultView({ buckets, scale }: { buckets: Bucket[]; scale?: Scal
 
       <Card>
         <SectionTitle>Seismograph</SectionTitle>
-        <ChartPanel buckets={buckets} scale={scale} />
+        <ChartPanel buckets={buckets} />
       </Card>
 
       <Card>
-        <SectionTitle>So verteilte sich die Fahrt</SectionTitle>
+        <SectionTitle>So verteilte sich der Spaziergang</SectionTitle>
         <Distribution shares={s.shares} />
       </Card>
     </View>

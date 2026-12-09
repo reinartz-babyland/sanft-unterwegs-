@@ -3,14 +3,13 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { LEVELS } from '../levels';
 
 /**
- * Symbol je Stufe: von der sanften Welle (Stufe 0) bis zur zackigen Linie (Stufe 5).
+ * Symbol je Stufe: von der sanften Welle (Stufe 0) bis zur zackigen Linie (Stufe 4).
  */
 const SHAPES: { amp: number; waves: number; jagged: boolean; irregular?: boolean }[] = [
-  { amp: 1.6, waves: 1, jagged: false },
-  { amp: 3.2, waves: 1.5, jagged: false },
-  { amp: 4.5, waves: 2, jagged: false },
-  { amp: 4, waves: 3, jagged: true },
-  { amp: 6.5, waves: 3.5, jagged: true },
+  { amp: 1.8, waves: 1, jagged: false },
+  { amp: 3.6, waves: 1.5, jagged: false },
+  { amp: 5, waves: 2.5, jagged: false },
+  { amp: 6, waves: 3.5, jagged: true },
   { amp: 8.5, waves: 4.5, jagged: true, irregular: true },
 ];
 

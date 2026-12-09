@@ -2,17 +2,16 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Slider from '@react-native-community/slider';
 import { BUCKETS_PER_SEC, WINDOW_BUCKETS, WINDOW_SEC, formatDuration, type Bucket } from '../analysis';
-import type { Scale } from '../levels';
 import { colors, spacing } from '../theme';
 import { SeismoChart } from './SeismoChart';
 
-type Props = { buckets: Bucket[]; version?: number; live?: boolean; scale?: Scale };
+type Props = { buckets: Bucket[]; version?: number; live?: boolean };
 
 /**
  * Seismograph mit Schieber: Sichtbar sind immer 2 Minuten.
  * Bei längeren Messungen lässt sich mit dem Schieber die Zeit davor ins Bild holen.
  */
-export function ChartPanel({ buckets, version, live = false, scale }: Props) {
+export function ChartPanel({ buckets, version, live = false }: Props) {
   const total = buckets.length;
   // null = immer dem neuesten Messpunkt folgen
   const [pinnedEnd, setPinnedEnd] = useState<number | null>(null);
@@ -34,7 +33,7 @@ export function ChartPanel({ buckets, version, live = false, scale }: Props) {
           </Pressable>
         )}
       </View>
-      <SeismoChart buckets={buckets} end={end} version={version} live={live && pinnedEnd == null} scale={scale} />
+      <SeismoChart buckets={buckets} end={end} version={version} live={live && pinnedEnd == null} />
       {canScroll ? (
         <View style={styles.sliderRow}>
           <Text style={styles.sliderLabel}>◀ früher</Text>
