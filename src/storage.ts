@@ -1,9 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import type { Bucket } from './analysis';
+import { summarize, type Bucket } from './analysis';
+import { SCALES_VERSION, scaleFor, type Placement } from './levels';
+
+export type { Placement };
 
 /** Alle Daten bleiben lokal auf dem Gerät – kein Konto, keine Cloud. */
 
-export type Placement = 'kinderwagen' | 'autositz' | 'babyschale' | 'trage' | 'sonstiges';
 
 export const PLACEMENTS: { id: Placement; label: string; emoji: string }[] = [
   { id: 'kinderwagen', label: 'Kinderwagen', emoji: '👶' },
@@ -24,6 +26,8 @@ export type MeasurementMeta = {
   strongest: number;
   jolts: number;
   shares: number[];
+  /** Mit welchen Grenzwerten wurde eingestuft? */
+  scalesVersion?: string;
 };
 
 export type Measurement = MeasurementMeta & { buckets: Bucket[] };
@@ -33,12 +37,33 @@ const dataKey = (id: string) => `messungen:daten:${id}`;
 
 export async function listMeasurements(): Promise<MeasurementMeta[]> {
   const raw = await AsyncStorage.getItem(INDEX_KEY);
-  const list: MeasurementMeta[] = raw ? JSON.parse(raw) : [];
+  let list: MeasurementMeta[] = raw ? JSON.parse(raw) : [];
+  // Wurden die Grenzwerte seitdem angepasst? Dann alte Messungen neu einstufen.
+  if (list.some((m) => m.scalesVersion !== SCALES_VERSION)) {
+    list = await Promise.all(list.map((m) => (m.scalesVersion === SCALES_VERSION ? m : reclassify(m))));
+    await AsyncStorage.setItem(INDEX_KEY, JSON.stringify(list));
+  }
   return list.sort((a, b) => b.createdAt - a.createdAt);
 }
 
+async function reclassify(meta: MeasurementMeta): Promise<MeasurementMeta> {
+  const { buckets } = await loadMeasurement(meta);
+  if (buckets.length === 0) return { ...meta, scalesVersion: SCALES_VERSION };
+  const s = summarize(buckets, scaleFor(meta.placement));
+  return {
+    ...meta,
+    avgRms: s.avgRms,
+    dominant: s.dominant.index,
+    strongest: s.strongest.index,
+    jolts: s.jolts,
+    shares: s.shares,
+    scalesVersion: SCALES_VERSION,
+  };
+}
+
 export async function saveMeasurement(m: Measurement): Promise<void> {
-  const { buckets, ...meta } = m;
+  const { buckets, ...rest } = m;
+  const meta: MeasurementMeta = { ...rest, scalesVersion: SCALES_VERSION };
   // Kompakt speichern: [lo, hi, rms, peak]
   const packed = buckets.map((b) => [b.lo, b.hi, b.rms, b.peak]);
   await AsyncStorage.setItem(dataKey(m.id), JSON.stringify(packed));

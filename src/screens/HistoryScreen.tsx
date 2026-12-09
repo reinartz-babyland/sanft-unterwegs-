@@ -5,7 +5,7 @@ import { DistributionBar } from '../components/Distribution';
 import { LevelIcon } from '../components/LevelIcon';
 import { ResultView } from '../components/ResultView';
 import { Button, Card, SectionTitle } from '../components/ui';
-import { LEVELS } from '../levels';
+import { LEVELS, scaleFor } from '../levels';
 import {
   PLACEMENTS,
   deleteMeasurement,
@@ -153,7 +153,7 @@ function Detail({ m, onBack }: { m: Measurement; onBack: () => void }) {
         {place?.emoji} {place?.label} · {new Date(m.createdAt).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })} Uhr
         · ✎ Name antippen zum Ändern
       </Text>
-      <ResultView buckets={m.buckets} />
+      <ResultView buckets={m.buckets} scale={scaleFor(m.placement)} />
       <Button
         title="Messung löschen"
         variant="ghost"
@@ -181,6 +181,13 @@ function CompareView({ items, onBack }: { items: MeasurementMeta[]; onBack: () =
           <Text style={styles.winnerLabel}>Am sanftesten</Text>
           <Text style={styles.winnerName}>{calmest.name}</Text>
         </Card>
+      )}
+      {new Set(items.map((m) => scaleFor(m.placement))).size > 1 && (
+        <Text style={styles.muted}>
+          Hinweis: Kinderwagen und Auto werden mit eigenen Skalen bewertet, weil ein Auto viel stärker federt. Die Stufen
+          sind daher nur innerhalb derselben Situation direkt vergleichbar. „Am sanftesten“ richtet sich nach der
+          tatsächlich gemessenen Erschütterung (Ø m/s²).
+        </Text>
       )}
       {items.map((m) => {
         const place = PLACEMENTS.find((p) => p.id === m.placement);

@@ -1,4 +1,4 @@
-import { JOLT_THRESHOLD, LEVELS, Level, levelFor } from './levels';
+import { JOLT_THRESHOLD, LEVELS, Level, Scale, levelFor } from './levels';
 
 /** Zeitauflösung der Aufzeichnung: 4 Messpunkte pro Sekunde */
 export const BUCKET_MS = 250;
@@ -28,7 +28,7 @@ export type Summary = {
   jolts: number;
 };
 
-export function summarize(buckets: Bucket[]): Summary {
+export function summarize(buckets: Bucket[], scale: Scale = 'kinderwagen'): Summary {
   const shares = LEVELS.map(() => 0);
   let sumSq = 0;
   let maxRms = 0;
@@ -36,7 +36,7 @@ export function summarize(buckets: Bucket[]): Summary {
   let jolts = 0;
   let inJolt = false;
   for (const b of buckets) {
-    shares[levelFor(b.rms).index] += 1;
+    shares[levelFor(b.rms, scale).index] += 1;
     sumSq += b.rms * b.rms;
     if (b.rms > maxRms) maxRms = b.rms;
     if (b.rms < minRms) minRms = b.rms;
@@ -60,9 +60,9 @@ export function summarize(buckets: Bucket[]): Summary {
     durationSec: buckets.length / BUCKETS_PER_SEC,
     avgRms: Math.sqrt(sumSq / n),
     dominant: LEVELS[dominantIdx],
-    strongest: levelFor(maxRms),
+    strongest: levelFor(maxRms, scale),
     strongestRms: maxRms,
-    calmest: levelFor(minRms === Infinity ? 0 : minRms),
+    calmest: levelFor(minRms === Infinity ? 0 : minRms, scale),
     shares,
     jolts,
   };

@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LevelIcon } from '../components/LevelIcon';
 import { Card, SectionTitle } from '../components/ui';
-import { LEVELS, levelRange } from '../levels';
+import { LEVELS, SCALES, levelRange, type Scale } from '../levels';
 import { colors, spacing } from '../theme';
 
 export function InfoScreen() {
@@ -23,7 +23,11 @@ export function InfoScreen() {
                 {l.emoji} {l.title}
               </Text>
               <Text style={styles.levelText}>{l.live}</Text>
-              <Text style={styles.levelRange}>{levelRange(l)}</Text>
+              {(Object.keys(SCALES) as Scale[]).map((sc) => (
+                <Text key={sc} style={styles.levelRange}>
+                  {SCALES[sc].label}: {levelRange(l, sc)}
+                </Text>
+              ))}
             </View>
           </View>
         ))}

@@ -9,8 +9,6 @@ import { levelColors } from './theme';
  */
 export type Level = {
   index: number;
-  /** Obergrenze des RMS-Werts in m/s² (exklusiv) */
-  max: number;
   emoji: string;
   title: string;
   /** Satz für die Live-Anzeige: "Fühlt sich gerade an …" */
@@ -23,7 +21,6 @@ export type Level = {
 export const LEVELS: Level[] = [
   {
     index: 0,
-    max: 0.35,
     emoji: '🤱',
     title: 'Wie in deinen Armen',
     live: 'So weich, als würdest du dein Kind in den Armen tragen.',
@@ -32,7 +29,6 @@ export const LEVELS: Level[] = [
   },
   {
     index: 1,
-    max: 0.7,
     emoji: '🛏️',
     title: 'Sanftes Wiegen',
     live: 'Wie sanftes Schaukeln in der Wiege.',
@@ -41,7 +37,6 @@ export const LEVELS: Level[] = [
   },
   {
     index: 2,
-    max: 1.3,
     emoji: '🛣️',
     title: 'Glatter Asphalt',
     live: 'Wie ein Kinderwagen auf glattem Asphalt.',
@@ -50,7 +45,6 @@ export const LEVELS: Level[] = [
   },
   {
     index: 3,
-    max: 2.3,
     emoji: '🧱',
     title: 'Kopfsteinpflaster',
     live: 'Wie über Kopfsteinpflaster geschoben.',
@@ -59,7 +53,6 @@ export const LEVELS: Level[] = [
   },
   {
     index: 4,
-    max: 3.6,
     emoji: '🚲',
     title: 'Fahrrad auf dem Feldweg',
     live: 'Wie Fahrradfahren auf einem Feldweg.',
@@ -68,7 +61,6 @@ export const LEVELS: Level[] = [
   },
   {
     index: 5,
-    max: Infinity,
     emoji: '🚙',
     title: 'Waschbrettpiste',
     live: 'Wie mit dem Auto über eine Waschbrettpiste.',
@@ -77,17 +69,41 @@ export const LEVELS: Level[] = [
   },
 ];
 
-export function levelFor(rms: number): Level {
-  for (const l of LEVELS) if (rms < l.max) return l;
+// ── Skalen je Situation ──────────────────────────────────────────────
+// Ein Auto federt viel stärker als ein Kinderwagen mit kleinen Rädern. Deshalb hat jede Situation
+// ihre eigenen Grenzwerte. Je Skala: Obergrenzen der Stufen 0–4 in m/s² (darüber = Stufe 5).
+// → Nach Testfahrten werden NUR diese Zahlen angepasst.
+
+export type Scale = 'kinderwagen' | 'auto';
+
+export const SCALES: Record<Scale, { label: string; limits: number[] }> = {
+  kinderwagen: { label: 'Kinderwagen & Trage', limits: [0.35, 0.7, 1.3, 2.3, 3.6] },
+  auto: { label: 'Autositz & Babyschale', limits: [0.35, 0.7, 1.3, 2.3, 3.6] },
+};
+
+/** Versionsstempel der Grenzwerte – ändert sich bei jeder Anpassung, damit gespeicherte Messungen neu eingestuft werden */
+export const SCALES_VERSION = JSON.stringify(SCALES);
+
+export type Placement = 'kinderwagen' | 'autositz' | 'babyschale' | 'trage' | 'sonstiges';
+
+/** Welche Skala gilt für welchen Ort? */
+export function scaleFor(placement: Placement): Scale {
+  return placement === 'autositz' || placement === 'babyschale' ? 'auto' : 'kinderwagen';
+}
+
+export function levelFor(rms: number, scale: Scale = 'kinderwagen'): Level {
+  const limits = SCALES[scale].limits;
+  for (let i = 0; i < limits.length; i++) if (rms < limits[i]) return LEVELS[i];
   return LEVELS[LEVELS.length - 1];
 }
 
 /** Grenze für einen "kräftigen Stoß" (Einzelspitze) in m/s² ≈ 0,6 g */
 export const JOLT_THRESHOLD = 6;
 
-/** Untergrenze der Anzeige: Stufe als Bereichstext, z. B. "0,35 – 0,7 m/s²" */
-export function levelRange(l: Level): string {
-  const min = l.index === 0 ? 0 : LEVELS[l.index - 1].max;
+/** Bereichstext einer Stufe, z. B. "0,35 – 0,7 m/s²" */
+export function levelRange(l: Level, scale: Scale = 'kinderwagen'): string {
+  const limits = SCALES[scale].limits;
   const f = (n: number) => n.toLocaleString('de-DE');
-  return l.max === Infinity ? `ab ${f(min)} m/s²` : `${f(min)} – ${f(l.max)} m/s²`;
+  const min = l.index === 0 ? 0 : limits[l.index - 1];
+  return l.index >= limits.length ? `ab ${f(min)} m/s²` : `${f(min)} – ${f(limits[l.index])} m/s²`;
 }

@@ -6,7 +6,7 @@ import { InstallHint } from '../components/InstallHint';
 import { LevelIcon } from '../components/LevelIcon';
 import { ResultView } from '../components/ResultView';
 import { Button, Card, Chip, SectionTitle } from '../components/ui';
-import { LEVELS, levelFor } from '../levels';
+import { LEVELS, levelFor, scaleFor } from '../levels';
 import type { useRecorder } from '../recorder';
 import { PLACEMENTS, defaultName, saveMeasurement, type Placement } from '../storage';
 import { colors, spacing } from '../theme';
@@ -36,7 +36,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
 
   const save = async () => {
     setSaving(true);
-    const s = summarize(rec.buckets);
+    const s = summarize(rec.buckets, scaleFor(placement));
     const createdAt = rec.startedAt || Date.now();
     await saveMeasurement({
       id: `${createdAt}-${Math.random().toString(36).slice(2, 7)}`,
@@ -74,7 +74,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
   // ── Live-Messung ────────────────────────────────────────
   if (rec.state === 'recording') {
     const last = rec.buckets[rec.buckets.length - 1];
-    const level = levelFor(last?.rms ?? 0);
+    const level = levelFor(last?.rms ?? 0, scaleFor(placement));
     const elapsed = rec.buckets.length / BUCKETS_PER_SEC;
     return (
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -102,7 +102,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
 
         <Card>
           <SectionTitle>Seismograph</SectionTitle>
-          <ChartPanel buckets={rec.buckets} version={rec.tick} live />
+          <ChartPanel buckets={rec.buckets} version={rec.tick} live scale={scaleFor(placement)} />
         </Card>
 
         <Button title="Messung beenden" variant="danger" big onPress={rec.stop} />
@@ -116,7 +116,7 @@ export function MeasureScreen({ rec, onSaved }: Props) {
     return (
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         <Text style={styles.h1}>Deine Auswertung</Text>
-        <ResultView buckets={rec.buckets} />
+        <ResultView buckets={rec.buckets} scale={scaleFor(placement)} />
         <Card style={{ gap: spacing.m }}>
           <SectionTitle>Messung speichern</SectionTitle>
           <TextInput
